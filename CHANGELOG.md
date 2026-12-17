@@ -4,9 +4,17 @@ Formato: [Keep a Changelog 1.1.0](https://keepachangelog.com/). Changelog técni
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-17
+
+smoke: pendiente
+
 ### Changed
 
 - **Feature 0012** — El provider `claude` (`🤖 Claude CLI`) pasa a `agents` (`🤖 AI agents`): una fila por agente instalado (claude, agy, codex), con la última versión del registry de npm o de `agy changelog`, y update con `<agente> update`. `um check claude` y `um update claude` dejan de existir. → [ref](.docs/sdd/changes/20261020-071630-feature-0012-agents-provider/)
+
+### Fixed
+
+- **Patch 0014** — Los tests de `parseProtoOutput` usan la tabla real de `proto outdated` (proto 0.65) en vez del formato de flecha que ya no se parsea, y vuelven a verde. → [ref](.docs/sdd/changes/20261217-103625-patch-0014-proto-test-fixtures/)
 
 ## [1.6.0] - 2026-10-19
 
