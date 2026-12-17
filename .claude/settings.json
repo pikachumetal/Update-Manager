@@ -1,16 +1,7 @@
 {
   "autoMemoryEnabled": false,
   "enabledPlugins": {
-    "sdd-kit@sdd-kit": true,
-    "superpowers@superpowers-marketplace": true
-  },
-  "extraKnownMarketplaces": {
-    "superpowers-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "obra/superpowers-marketplace"
-      }
-    }
+    "sdd-kit@sdd-kit": true
   },
   "hooks": {
     "UserPromptSubmit": [
