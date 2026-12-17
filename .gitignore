@@ -46,3 +46,6 @@ bun.lockb
 .playwright-mcp/
 .superpowers/
 .docs/sdd/sdd-kit.local.json
+
+# Temporales de agentes
+.temp/

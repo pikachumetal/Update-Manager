@@ -4,11 +4,11 @@ CLI interactiva (Bun + TypeScript) que consulta y aplica actualizaciones de vari
 
 ## Documentos
 
-- `.docs/sdd/mission.md`: qué hace el sistema y su glosario (provider, status, force, `installedVersions`…).
-- `.docs/sdd/tech-stack.md`: versiones, comandos `moon run` (lint, typecheck, test, build, deps-update) y política de testing.
-- `.docs/sdd/architecture.md`: piezas, comandos reales de cada provider, flujo y dónde va lo nuevo.
-- `.docs/sdd/constitution.md`: principios, convenciones (ramas, commits) y reglas de producto. Manda sobre cualquier spec.
-- `.docs/sdd/roadmap.md`: lo próximo, el backlog y la deuda técnica.
+- `PRODUCT.md`: qué hace el sistema y su glosario (provider, status, force, `installedVersions`…).
+- `.docs/sdd/steering/operations.md`: versiones, comandos `moon run` (lint, typecheck, test, build, deps-update) y política de testing.
+- `.docs/sdd/steering/architecture.md`: piezas, comandos reales de cada provider, flujo y dónde va lo nuevo.
+- `.docs/sdd/steering/constitution.md`: principios, convenciones (ramas, commits) y reglas de producto. Manda sobre cualquier spec.
+- `ROADMAP.md`: lo próximo, el backlog y la deuda técnica.
 
 ## Comandos
 

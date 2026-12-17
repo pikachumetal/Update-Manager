@@ -1,4 +1,4 @@
-<!-- AUTO-GENERADO por Build-EstimationLog.ps1 (sdd-kit) — no editar a mano. Regenerar: pwsh -NoProfile -File <sdd-templates>/scripts/Build-EstimationLog.ps1 -Root <proyecto> -->
+<!-- AUTO-GENERADO por sdd estimation log (sdd-kit) — no editar a mano. Regenerar: sdd estimation log --root <proyecto> -->
 # Estimation log (estimado vs real)
 
 | Fecha | Id | Tipo | Est (h) | Real (h) | Ratio | Hilo (tokens) | Subagentes (tokens) | Sujetos ($) | Sesión ($) | Carpeta |
@@ -42,3 +42,11 @@
 | sin publicar | 1 | 0.3 | 0.4 | — | — |
 
 > Con menos de 10 tareas con ratio la calibración es orientativa. Ver `estimation.md`.
+
+## Tiempos por fase
+
+Sin datos: ninguna tarea tiene timing.json.
+
+## Coste por fase
+
+Sin datos: ningún timing.json lleva coste.

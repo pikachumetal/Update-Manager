@@ -53,13 +53,19 @@ Comandos reales de cada provider (los que verifica el código):
 
 ## Flujo principal
 
-1. `bin/cli.js` → `src/index.ts#main` lee `argv[2]`. Si no hay comando, entra en modo interactivo: exige TTY y repite `runMenu`, cuyas opciones llaman a `checkCommand`, `updateCommand` o a los submenús. Comportamiento: [`interactive-menu`](capabilities/interactive-menu.md).
+1. `bin/cli.js` → `src/index.ts#main` lee `argv[2]`. Si no hay comando, entra en modo interactivo: exige TTY y repite `runMenu`, cuyas opciones llaman a `checkCommand`, `updateCommand` o a los submenús. Comportamiento: [`interactive-menu`](../capabilities/interactive-menu.md).
 2. Check general (`collectUpdates`): coge los providers activos de la config, filtra los disponibles (`isAvailable`) y lanza `checkUpdates` de todos en paralelo (`Promise.all`). Si un provider lanza una excepción, lo avisa y sigue.
 3. Filtra ignorados y paquetes cuya versión nueva coincide con `installedVersions`, y luego los muestra agrupados por provider (`UpdatesFound` en `src/ui/CheckApp.tsx`). Ese filtrado no se aplica a `check <provider>` ni a `update <provider>`.
 4. Selección (con todo marcado por defecto), que se salta con `-y`: `MultiSelect`, agrupada por provider, en `src/ui/UpdateApp.tsx`.
-5. Actualización (`runUpdateFlow` en `src/ui/UpdateApp.tsx`): los `available` se actualizan. Los `pinned` y `unknown` de WinGet se pueden forzar, y ofrece instalar `gsudo` si falta. Se actualiza en secuencia, provider a provider, con `updatePackage(id, { force })`. Cada éxito guarda `installedVersions[id]`. Comportamiento: [`package-update`](capabilities/package-update.md).
+5. Actualización (`runUpdateFlow` en `src/ui/UpdateApp.tsx`): los `available` se actualizan. Los `pinned` y `unknown` de WinGet se pueden forzar, y ofrece instalar `gsudo` si falta. Se actualiza en secuencia, provider a provider, con `updatePackage(id, { force })`. Cada éxito guarda `installedVersions[id]`. Comportamiento: [`package-update`](../capabilities/package-update.md).
 
 `UpdateProvider.updateAll()` existe en todos los providers, pero la CLI no lo llama. `requiresAdmin` se declara pero nadie lo lee.
+
+## Fuera de los manifests
+
+- **Plataforma**: Windows 11 (`cmd.exe /c`, `where`, `pwsh`, `gsudo`).
+- **Distribución**: desde el código fuente con `bun link` (binarios `um` y `update-manager`, `bin/cli.js` con shebang `bun`); el paquete `@pikachu-metal/update-manager` no está en npm.
+- **UI de terminal**: toda la CLI dibuja con ink ([`update-check`](../capabilities/update-check.md), [`package-update`](../capabilities/package-update.md), [`interactive-menu`](../capabilities/interactive-menu.md), [`settings`](../capabilities/settings.md), [`cli-common`](../capabilities/cli-common.md)); las salidas estáticas se escriben con `renderToString`. `react-devtools-core` es dependencia porque `bun build --compile` la exige con ink.
 
 ## Dónde va lo nuevo
 
