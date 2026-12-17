@@ -7,7 +7,7 @@ solution: causa raíz
 status: done
 created: 2026-12-17
 branch: patch/0014-proto-test-fixtures
-commit: <hash>
+commit: 5002763
 ---
 
 # Patch 0014 — fixtures reales de proto en los tests de `parseProtoOutput`
@@ -39,6 +39,8 @@ Fuera de alcance: dentro de un agente proto escribe NDJSON, recorta sufijos de b
 
 ## 4. Verificación
 
+Gate: `moon run :test` → 106/106
+
 | # | Caso | Resultado |
 | --- | --- | --- |
 | 1 | reproducir el síntoma → ahora OK | ✅ antes: `bun test` → `104 pass · 2 fail` (`Expected length: 1 · Received length: 0`). Después: `bun test src/providers/parsers.test.ts` → `33 pass · 0 fail` |
@@ -51,8 +53,10 @@ Revisión (sonnet, effort medium), 2026-12-17:
 - Línea de «Decisiones» cortada; `commit` y «Esfuerzo real» vacíos — rechazado: la línea está completa, y `commit` y el tiempo real los escribe el cierre.
 - El segundo test no ejerce las celdas partidas: java y python no tienen update, y `current !== newest` los descarta igual. Con update, la fila de continuación de java (`.0.1.1+4  .0.2.0+4  …`) sale como un tool `.0.1.1+4` — corregido el nombre del test (`ignores up-to-date tools`). El falso positivo es del parser y queda fuera de este patch: va a la fila de feature «Provider de proto» de `debt.md` al cerrar.
 
+Validado: 2026-12-17 · «si el guion es pasar test eso lo puedes hacer tu, validado»
+
 ## 5. Tiempo (ligero)
 
 - Estimación: 0,15 h + ~0,01 h del cierre (suite unitaria entera, ~40 s, medida el 2026-12-17)
 - Inicio: 2026-12-17T10:36Z
-- Esfuerzo real:
+- Esfuerzo real: 0,15 h — reloj de la sesión 0,34 h desde 2026-12-17T10:36Z, sin 11 min de espera al dev-lead (1 espera)

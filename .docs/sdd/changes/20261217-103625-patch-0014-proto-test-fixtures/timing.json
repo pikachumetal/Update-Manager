@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "branch": "patch/0014-proto-test-fixtures",
+  "measured": true,
+  "clockSeconds": 1208,
+  "withinMargin": true,
+  "totals": {
+    "agentSeconds": 274,
+    "execSeconds": 280,
+    "waitSeconds": 654,
+    "idleSeconds": 0,
+    "gateSeconds": null
+  },
+  "gateCommand": null,
+  "phases": [
+    {
+      "name": "apertura",
+      "ceremony": true,
+      "measured": true,
+      "agentSeconds": 226,
+      "execSeconds": 245,
+      "waitSeconds": 0,
+      "idleSeconds": 0,
+      "gateSeconds": null,
+      "estimateHours": null
+    },
+    {
+      "name": "implementacion",
+      "ceremony": false,
+      "measured": true,
+      "agentSeconds": 36,
+      "execSeconds": 20,
+      "waitSeconds": 654,
+      "idleSeconds": 0,
+      "gateSeconds": null,
+      "estimateHours": null
+    },
+    {
+      "name": "revision",
+      "ceremony": true,
+      "measured": false,
+      "reason": "sin eventos: su tiempo queda en implementacion",
+      "agentSeconds": null,
+      "execSeconds": null,
+      "waitSeconds": null,
+      "idleSeconds": null,
+      "gateSeconds": null,
+      "estimateHours": null
+    },
+    {
+      "name": "cierre",
+      "ceremony": true,
+      "measured": true,
+      "agentSeconds": 12,
+      "execSeconds": 15,
+      "waitSeconds": 0,
+      "idleSeconds": 0,
+      "gateSeconds": null,
+      "estimateHours": null
+    }
+  ],
+  "cost": {
+    "measured": true,
+    "phases": [
+      {
+        "name": "spec",
+        "measured": true,
+        "threadTokens": 5519103,
+        "subagentTokens": 219544,
+        "threadUsd": null,
+        "subagentUsd": null,
+        "usd": null
+      },
+      {
+        "name": "plan",
+        "measured": false,
+        "reason": "sin eventos: su coste queda en spec",
+        "threadTokens": null,
+        "subagentTokens": null,
+        "threadUsd": null,
+        "subagentUsd": null,
+        "usd": null
+      },
+      {
+        "name": "implementacion",
+        "measured": true,
+        "threadTokens": 0,
+        "subagentTokens": 0,
+        "threadUsd": 0,
+        "subagentUsd": 0,
+        "usd": 0
+      },
+      {
+        "name": "revision",
+        "measured": true,
+        "threadTokens": 2412217,
+        "subagentTokens": 0,
+        "threadUsd": null,
+        "subagentUsd": null,
+        "usd": null
+      },
+      {
+        "name": "cierre",
+        "measured": true,
+        "threadTokens": 504932,
+        "subagentTokens": 0,
+        "threadUsd": null,
+        "subagentUsd": null,
+        "usd": null
+      }
+    ]
+  }
+}
