@@ -83,24 +83,41 @@ Git                         Git.Git                     2.43.0     2.44.0
 
 describe("parseProtoOutput", () => {
   test("parses proto outdated output", () => {
-    const output = `node 20.10.0 -> 20.11.0
-bun 1.0.20 -> 1.0.25`;
+    // Salida real de `proto outdated` (proto 0.65)
+    const output = `╭──────────────────────────────────────────────────────────╮
+│Tool        Current     Newest      Latest      Config    │
+│──────────────────────────────────────────────────────────│
+│bun         1.4.3       1.4.5       1.4.5       D:        │
+│                                                \\code\\gith│
+│                                                ub\\pikachu│
+│                                                metal\\upda│
+│                                                te-       │
+│                                                manager\\.p│
+│                                                rototools │
+│moon        2.6.2       2.6.10      2.6.10      D:        │
+│                                                \\code\\gith│
+│                                                ub\\pikachu│
+│                                                metal\\upda│
+│                                                te-       │
+│                                                manager\\.p│
+│                                                rototools │
+╰──────────────────────────────────────────────────────────╯`;
 
     const result = parseProtoOutput(output);
 
     expect(result).toHaveLength(2);
     expect(result[0]).toEqual({
-      id: "node",
-      name: "node",
-      currentVersion: "20.10.0",
-      newVersion: "20.11.0",
+      id: "bun",
+      name: "bun",
+      currentVersion: "1.4.3",
+      newVersion: "1.4.5",
       status: "available",
     });
     expect(result[1]).toEqual({
-      id: "bun",
-      name: "bun",
-      currentVersion: "1.0.20",
-      newVersion: "1.0.25",
+      id: "moon",
+      name: "moon",
+      currentVersion: "2.6.2",
+      newVersion: "2.6.10",
       status: "available",
     });
   });
@@ -111,13 +128,30 @@ bun 1.0.20 -> 1.0.25`;
     expect(result).toHaveLength(0);
   });
 
-  test("ignores invalid lines", () => {
-    const output = `Some random text
-node 20.10.0 -> 20.11.0
-Another invalid line`;
+  test("ignores up-to-date tools", () => {
+    // Filas reales de `proto outdated --config-mode global` (proto 0.65), con java y python, que parten la versión en dos líneas
+    const output = `╭──────────────────────────────────────────────────────────╮
+│Tool        Current     Newest      Latest      Config    │
+│──────────────────────────────────────────────────────────│
+│bun         1.4.5       1.4.5       1.4.5       C:        │
+│                                                \\Users\\pik│
+│                                                ac\\.proto\\│
+│                                                .prototool│
+│                                                s         │
+│java        temurin-27  temurin-27  temurin-27  C:        │
+│            .0.1.1+4    .0.1.1+4    .0.1.1+4    \\Users\\pik│
+│                                                ac\\.proto\\│
+│                                                .prototool│
+│                                                s         │
+│python      3.15.3+202  3.15.3+202  3.15.3      C:        │
+│            61215       61215                   \\Users\\pik│
+│                                                ac\\.proto\\│
+│                                                .prototool│
+│                                                s         │
+╰──────────────────────────────────────────────────────────╯`;
 
     const result = parseProtoOutput(output);
-    expect(result).toHaveLength(1);
+    expect(result).toHaveLength(0);
   });
 });
 
