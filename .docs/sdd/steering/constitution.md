@@ -6,7 +6,7 @@
 
 1. **Retrocompatibilidad por defecto.** `~/.config/update-manager/config.json` ya existe en la máquina de cada usuario. Un campo nuevo es opcional en `ConfigSchema`, y ninguno se renombra ni se quita sin migración. Los comandos (`um check`, `um update`…) y sus flags no cambian de significado.
 2. **Respetar el patrón existente aunque no sea ideal.** Un gestor nuevo sigue el molde `BaseProvider` + parser en `parsers.ts`. Un comando nuevo sigue el molde de `index.ts`. Ver `architecture.md` § «Dónde va lo nuevo».
-3. **Cero refactor oportunista.** Una feature o un patch toca solo lo que su spec necesita. La deuda (formato, lint, código sin uso, `index.ts` de 557 líneas) se arregla en su propio patch o feature, desde la tabla de deuda de `roadmap.md`.
+3. **Cero refactor oportunista.** Una feature o un patch toca solo lo que su spec necesita. La deuda (formato, lint, código sin uso, `index.ts` de 557 líneas) se arregla en su propio patch o feature, desde `.docs/sdd/steering/debt.md`.
 4. **Migraciones masivas solo con justificación escrita.** Reformatear todo el repo, cambiar de librería de prompts o reestructurar carpetas exige una spec que lo justifique.
 5. **Los comandos externos pasan por `runner.ts`.** `runCommand` / `runPowerShell` con su timeout explícito. Nunca `Bun.spawn` ni `$` directos: así todos heredan `cmd.exe /c` y `FORCE_COLOR=0`.
 6. **Todo parser de salida es una función pura con test.** Vive en `src/providers/parsers.ts` y su caso va en `parsers.test.ts`, con una salida real del gestor como fixture. Chocolatey y Scoop son la excepción heredada.
