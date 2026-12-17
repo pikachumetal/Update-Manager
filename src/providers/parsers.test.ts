@@ -7,6 +7,8 @@ import {
   parsePsModulesOutput,
   parseCargoInstallUpdateOutput,
   parseRustupCheckOutput,
+  parseFirstVersion,
+  parseAgyChangelogLatest,
   isNewerVersion,
 } from "./parsers";
 
@@ -81,24 +83,41 @@ Git                         Git.Git                     2.43.0     2.44.0
 
 describe("parseProtoOutput", () => {
   test("parses proto outdated output", () => {
-    const output = `node 20.10.0 -> 20.11.0
-bun 1.0.20 -> 1.0.25`;
+    // Salida real de `proto outdated` (proto 0.65)
+    const output = `╭──────────────────────────────────────────────────────────╮
+│Tool        Current     Newest      Latest      Config    │
+│──────────────────────────────────────────────────────────│
+│bun         1.4.3       1.4.5       1.4.5       D:        │
+│                                                \\code\\gith│
+│                                                ub\\pikachu│
+│                                                metal\\upda│
+│                                                te-       │
+│                                                manager\\.p│
+│                                                rototools │
+│moon        2.6.2       2.6.10      2.6.10      D:        │
+│                                                \\code\\gith│
+│                                                ub\\pikachu│
+│                                                metal\\upda│
+│                                                te-       │
+│                                                manager\\.p│
+│                                                rototools │
+╰──────────────────────────────────────────────────────────╯`;
 
     const result = parseProtoOutput(output);
 
     expect(result).toHaveLength(2);
     expect(result[0]).toEqual({
-      id: "node",
-      name: "node",
-      currentVersion: "20.10.0",
-      newVersion: "20.11.0",
+      id: "bun",
+      name: "bun",
+      currentVersion: "1.4.3",
+      newVersion: "1.4.5",
       status: "available",
     });
     expect(result[1]).toEqual({
-      id: "bun",
-      name: "bun",
-      currentVersion: "1.0.20",
-      newVersion: "1.0.25",
+      id: "moon",
+      name: "moon",
+      currentVersion: "2.6.2",
+      newVersion: "2.6.10",
       status: "available",
     });
   });
@@ -109,13 +128,30 @@ bun 1.0.20 -> 1.0.25`;
     expect(result).toHaveLength(0);
   });
 
-  test("ignores invalid lines", () => {
-    const output = `Some random text
-node 20.10.0 -> 20.11.0
-Another invalid line`;
+  test("ignores up-to-date tools", () => {
+    // Filas reales de `proto outdated --config-mode global` (proto 0.65), con java y python, que parten la versión en dos líneas
+    const output = `╭──────────────────────────────────────────────────────────╮
+│Tool        Current     Newest      Latest      Config    │
+│──────────────────────────────────────────────────────────│
+│bun         1.4.5       1.4.5       1.4.5       C:        │
+│                                                \\Users\\pik│
+│                                                ac\\.proto\\│
+│                                                .prototool│
+│                                                s         │
+│java        temurin-27  temurin-27  temurin-27  C:        │
+│            .0.1.1+4    .0.1.1+4    .0.1.1+4    \\Users\\pik│
+│                                                ac\\.proto\\│
+│                                                .prototool│
+│                                                s         │
+│python      3.15.3+202  3.15.3+202  3.15.3      C:        │
+│            61215       61215                   \\Users\\pik│
+│                                                ac\\.proto\\│
+│                                                .prototool│
+│                                                s         │
+╰──────────────────────────────────────────────────────────╯`;
 
     const result = parseProtoOutput(output);
-    expect(result).toHaveLength(1);
+    expect(result).toHaveLength(0);
   });
 });
 
@@ -335,5 +371,38 @@ describe("parseRustupCheckOutput", () => {
     expect(
       parseRustupCheckOutput("stable-x86_64-pc-windows-msvc - up to date : 1.99.1\nerror: network")
     ).toEqual([]);
+  });
+});
+
+describe("parseFirstVersion", () => {
+  // Salidas reales de `--version` (2026-10-20)
+  test("reads the version of each agent", () => {
+    expect(parseFirstVersion("2.1.304 (Claude Code)")).toBe("2.1.304");
+    expect(parseFirstVersion("1.3.5")).toBe("1.3.5");
+    expect(parseFirstVersion("codex-cli 0.162.0")).toBe("0.162.0");
+  });
+
+  test("returns null without a version", () => {
+    expect(parseFirstVersion("command not found")).toBeNull();
+  });
+});
+
+describe("parseAgyChangelogLatest", () => {
+  test("takes the first version heading of agy changelog", () => {
+    // Principio real de `agy changelog` (2026-10-20), recortado
+    const output = `1.4.3:
+· Added \`/\` search to the \`/diff\` file list and file view.
+· Fixed the agent failing to create empty files such as __init__.py in 1.4.2.
+1.4.2:
+· Fixed something.`;
+    expect(parseAgyChangelogLatest(output)).toBe("1.4.3");
+  });
+
+  test("accepts text after the version heading", () => {
+    expect(parseAgyChangelogLatest("1.4.3: hotfix\n· Fixed something.")).toBe("1.4.3");
+  });
+
+  test("returns null without a version heading", () => {
+    expect(parseAgyChangelogLatest("· no headings here 1.2.3")).toBeNull();
   });
 });

@@ -19,7 +19,7 @@ src/
     ├── base.ts            BaseProvider: updateAll genérico y createUpdate
     ├── parsers.ts         Parsers puros de la salida de cada gestor + isNewerVersion
     ├── parsers.test.ts    Tests de bun para los parsers
-    └── <gestor>.ts        Un provider por gestor: winget, proto, moonrepo, psmodules, bun, npm, pnpm, claude, chocolatey, scoop, cargo, rustup
+    └── <gestor>.ts        Un provider por gestor: winget, proto, moonrepo, psmodules, bun, npm, pnpm, agents, chocolatey, scoop, cargo, rustup
 ```
 
 ## Piezas y responsabilidades
@@ -32,7 +32,7 @@ src/
 | `src/runner.ts` | Ejecutar comandos externos con timeout (60 s por defecto) y `FORCE_COLOR=0` | Bun.spawn, `cmd.exe`, `pwsh`, `where` |
 | `src/providers/*.ts` | Por gestor: `isAvailable` (comando en el `PATH`), `checkUpdates` (comando + parser), `updatePackage` | `runner`, `parsers`, `base` |
 | `src/providers/parsers.ts` | Convertir la salida de texto o JSON en `ParsedPackage[]`. Chocolatey y Scoop parsean dentro de su propio provider | — |
-| `src/providers/claude.ts` | Versión local con `claude --version`, última versión del registry de npm (`fetch`), update con `claude update` | registry.npmjs.org |
+| `src/providers/agents.ts` | Una fila por agente instalado (claude, agy, codex): versión local con `<agente> --version`, última versión del registry de npm (`fetch`) o de `agy changelog`, update con `<agente> update` | registry.npmjs.org |
 
 Comandos reales de cada provider (los que verifica el código):
 
@@ -45,7 +45,7 @@ Comandos reales de cada provider (los que verifica el código):
 | bun | `bun outdated -g` | `bun update -g <pkg>`; el propio bun, con `bun upgrade` |
 | npm | `npm outdated -g --json` | `npm update -g <pkg>` |
 | pnpm | `pnpm outdated -g --json`; si no parsea, la tabla | `pnpm update -g <pkg>` |
-| claude | `claude --version` + registry de npm | `claude update` |
+| agents | `<agente> --version` + registry de npm (claude, codex) o `agy changelog` (agy) | `claude update`, `agy update`, `codex update` |
 | chocolatey | `choco outdated -r` | `choco upgrade` |
 | scoop | `scoop update` + `scoop status` | `scoop update <pkg>` |
 | cargo | `cargo install-update -l` (crate cargo-update; si falta, el check lanza su aviso) | `cargo binstall -y <crate>`; sin cargo-binstall, `cargo install <crate>` |
@@ -53,13 +53,19 @@ Comandos reales de cada provider (los que verifica el código):
 
 ## Flujo principal
 
-1. `bin/cli.js` → `src/index.ts#main` lee `argv[2]`. Si no hay comando, entra en modo interactivo: exige TTY y repite `runMenu`, cuyas opciones llaman a `checkCommand`, `updateCommand` o a los submenús. Comportamiento: [`interactive-menu`](capabilities/interactive-menu.md).
+1. `bin/cli.js` → `src/index.ts#main` lee `argv[2]`. Si no hay comando, entra en modo interactivo: exige TTY y repite `runMenu`, cuyas opciones llaman a `checkCommand`, `updateCommand` o a los submenús. Comportamiento: [`interactive-menu`](../capabilities/interactive-menu.md).
 2. Check general (`collectUpdates`): coge los providers activos de la config, filtra los disponibles (`isAvailable`) y lanza `checkUpdates` de todos en paralelo (`Promise.all`). Si un provider lanza una excepción, lo avisa y sigue.
 3. Filtra ignorados y paquetes cuya versión nueva coincide con `installedVersions`, y luego los muestra agrupados por provider (`UpdatesFound` en `src/ui/CheckApp.tsx`). Ese filtrado no se aplica a `check <provider>` ni a `update <provider>`.
 4. Selección (con todo marcado por defecto), que se salta con `-y`: `MultiSelect`, agrupada por provider, en `src/ui/UpdateApp.tsx`.
-5. Actualización (`runUpdateFlow` en `src/ui/UpdateApp.tsx`): los `available` se actualizan. Los `pinned` y `unknown` de WinGet se pueden forzar, y ofrece instalar `gsudo` si falta. Se actualiza en secuencia, provider a provider, con `updatePackage(id, { force })`. Cada éxito guarda `installedVersions[id]`. Comportamiento: [`package-update`](capabilities/package-update.md).
+5. Actualización (`runUpdateFlow` en `src/ui/UpdateApp.tsx`): los `available` se actualizan. Los `pinned` y `unknown` de WinGet se pueden forzar, y ofrece instalar `gsudo` si falta. Se actualiza en secuencia, provider a provider, con `updatePackage(id, { force })`. Cada éxito guarda `installedVersions[id]`. Comportamiento: [`package-update`](../capabilities/package-update.md).
 
 `UpdateProvider.updateAll()` existe en todos los providers, pero la CLI no lo llama. `requiresAdmin` se declara pero nadie lo lee.
+
+## Fuera de los manifests
+
+- **Plataforma**: Windows 11 (`cmd.exe /c`, `where`, `pwsh`, `gsudo`).
+- **Distribución**: desde el código fuente con `bun link` (binarios `um` y `update-manager`, `bin/cli.js` con shebang `bun`); el paquete `@pikachu-metal/update-manager` no está en npm.
+- **UI de terminal**: toda la CLI dibuja con ink ([`update-check`](../capabilities/update-check.md), [`package-update`](../capabilities/package-update.md), [`interactive-menu`](../capabilities/interactive-menu.md), [`settings`](../capabilities/settings.md), [`cli-common`](../capabilities/cli-common.md)); las salidas estáticas se escriben con `renderToString`. `react-devtools-core` es dependencia porque `bun build --compile` la exige con ink.
 
 ## Dónde va lo nuevo
 
